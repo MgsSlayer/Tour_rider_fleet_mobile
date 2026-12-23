@@ -10,6 +10,11 @@ export const colors = {
   muted: "#888888",
   border: "#242424",
   borderGold: "rgba(245,166,35,0.35)",
+  // form fields and .alert-error, from frontend/css/forms.css
+  inputBg: "#0f0f0f",
+  errorBg: "rgba(220,53,69,0.12)",
+  errorBorder: "rgba(220,53,69,0.4)",
+  errorText: "#ff8a95",
 };
 
 export const radius = {

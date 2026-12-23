@@ -1,58 +1,19 @@
-import { useState } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { QuoteHead } from "@/components/quote-head";
 import { colors, fonts, radius } from "@/constants/theme";
 import type { DateTexts } from "@/lib/dates";
-import {
-  BROKER_BADGE,
-  type BadgeColors,
-  OWNER_BADGE,
-  OWNER_LABELS,
-  owesBalance,
-  type Quote,
-  STAGE_BADGE,
-  STAGE_LABELS,
-  stageOf,
-  wantsLabel,
-} from "@/quotes/quote";
+import { type Quote, wantsLabel } from "@/quotes/quote";
 
-type Props = { quote: Quote; photo?: string; dates: DateTexts };
+type Props = { quote: Quote; photo?: string; dates: DateTexts; onPress: () => void };
 
 // the head of a web dashboard card, then one row per detail so nothing is cut short
-export function QuoteCard({ quote: q, photo, dates }: Props) {
-  const [photoFailed, setPhotoFailed] = useState(false);
-  const stage = stageOf(q);
+export function QuoteCard({ quote: q, photo, dates, onPress }: Props) {
   const isOpen = q.kind === "open" && !q.vehicle?.sn;
-  const vehicle = isOpen ? "Open request" : q.vehicle?.name || q.vehicle?.type || "Vehicle";
 
   return (
-    <View style={styles.card}>
-      <View style={styles.head}>
-        {photo && !photoFailed ? (
-          <Image source={{ uri: photo }} style={styles.photo} onError={() => setPhotoFailed(true)} />
-        ) : (
-          <View style={styles.photo} />
-        )}
-        <View style={styles.who}>
-          <Text style={styles.name}>
-            {q.customer.name}
-            {q.reservationNumber ? <Text style={styles.ref}>{`  ${q.reservationNumber}`}</Text> : null}
-          </Text>
-          <Text style={styles.vehicle}>{vehicle}</Text>
-        </View>
-      </View>
-
-      <View style={styles.badges}>
-        <Badge
-          label={q.balanceFromChange && owesBalance(q) ? "balance due" : STAGE_LABELS[stage]}
-          tone={STAGE_BADGE[stage]}
-          bare={stage === "pending"}
-        />
-        {q.affiliate?.status ? (
-          <Badge label={OWNER_LABELS[q.affiliate.status]} tone={OWNER_BADGE[q.affiliate.status]} />
-        ) : null}
-        {q.broker?.name ? <Badge label={`Broker · ${q.broker.name}`} tone={BROKER_BADGE} /> : null}
-      </View>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
+      <QuoteHead quote={q} photo={photo} />
 
       <View style={styles.rows}>
         {q.vehicle?.sn ? <Row label="S/N" value={q.vehicle.sn} /> : null}
@@ -69,15 +30,7 @@ export function QuoteCard({ quote: q, photo, dates }: Props) {
         {q.customer.phone ? <Row label="Phone" value={q.customer.phone} /> : null}
         <Row label="Received" value={dates.moment(q.createdAt)} muted />
       </View>
-    </View>
-  );
-}
-
-function Badge({ label, tone, bare }: { label: string; tone: BadgeColors; bare?: boolean }) {
-  return (
-    <View style={[styles.badge, { backgroundColor: tone.bg }, bare && styles.badgeBare]}>
-      <Text style={[styles.badgeText, { color: tone.fg }]}>{label}</Text>
-    </View>
+    </Pressable>
   );
 }
 
@@ -90,7 +43,7 @@ function Row({ label, value, muted }: { label: string; value: string; muted?: bo
   );
 }
 
-// sizes follow .req-card and .badge in frontend/css/forms.css
+// sizes follow .req-card in frontend/css/forms.css
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
@@ -100,59 +53,9 @@ const styles = StyleSheet.create({
     padding: 20,
     marginBottom: 16,
   },
-  head: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  photo: {
-    width: 60,
-    height: 44,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.inputBg,
-  },
-  who: {
-    flex: 1,
-    minWidth: 0,
-  },
-  name: {
-    color: colors.text,
-    fontFamily: fonts.bold,
-    fontSize: 17,
-    marginBottom: 3,
-  },
-  ref: {
-    color: colors.muted,
-    fontFamily: fonts.bold,
-    fontSize: 11.5,
-    letterSpacing: 0.5,
-  },
-  vehicle: {
-    color: colors.accent,
-    fontFamily: fonts.semibold,
-    fontSize: 13.5,
-  },
-  badges: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    alignItems: "center",
-    gap: 8,
-    marginTop: 12,
-  },
-  badge: {
-    borderRadius: 999,
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-  },
-  badgeBare: {
-    paddingHorizontal: 0,
-  },
-  badgeText: {
-    fontFamily: fonts.bold,
-    fontSize: 11.5,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
+  cardPressed: {
+    borderColor: colors.borderGold,
+    backgroundColor: colors.cardPressed,
   },
   rows: {
     marginTop: 14,

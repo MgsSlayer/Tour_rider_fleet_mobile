@@ -12,7 +12,7 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
 import { AuthProvider, useAuth } from "@/auth/session";
-import { colors } from "@/constants/theme";
+import { colors, fonts } from "@/constants/theme";
 
 // hold the splash until fonts and any saved session are ready, so nothing flashes
 SplashScreen.preventAutoHideAsync();
@@ -46,11 +46,23 @@ function RootStack() {
   if (status === "loading") return null;
   const signedIn = status === "signedIn";
 
-  // each side has its own header: the drawer draws the admin's, the login screen has none
+  // the drawer draws its own header and the login screen has none; pushed screens like details show the stack's
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={signedIn} redirectTo="login">
         <Stack.Screen name="(admin)" />
+        <Stack.Screen
+          name="request/[id]"
+          options={{
+            headerShown: true,
+            title: "Request details",
+            headerStyle: { backgroundColor: colors.header },
+            headerTintColor: colors.text,
+            headerTitleStyle: { fontFamily: fonts.bold },
+            headerTitleAlign: "center",
+            headerBackButtonDisplayMode: "minimal",
+          }}
+        />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="(admin)">
         <Stack.Screen name="login" />

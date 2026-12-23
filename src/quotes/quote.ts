@@ -1,6 +1,28 @@
 import { colors } from "@/constants/theme";
 
-// the fields the list reads from GET /api/quotes; the backend sends more
+export type Discount = {
+  source?: "code" | "admin";
+  code?: string;
+  type?: "percent" | "amount";
+  value?: number;
+  appliesTo?: string[];
+  amount?: number;
+  tipAmount?: number;
+};
+
+export type ExtraCharge = {
+  _id: string;
+  kind?: "damage" | "cleaning" | "other";
+  description?: string;
+  amount?: number;
+  total?: number;
+  status?: "charged" | "awaiting_payment" | "paid";
+  method?: string;
+  offlineChosenAt?: string;
+  failureReason?: string;
+};
+
+// the fields the app reads from GET /api/quotes and /api/quotes/:id; the backend sends more
 export type Quote = {
   _id: string;
   kind?: "vehicle" | "open";
@@ -8,18 +30,47 @@ export type Quote = {
   customer: { name: string; email: string; phone?: string };
   reservationNumber?: string;
   vehicle?: { name?: string; type?: string; sn?: string };
+  requestedVehicle?: { name?: string; type?: string; sn?: string };
   wants?: { category?: string; city?: string };
+  tripType?: string;
   date: string;
   pickupTime: string;
   finalDropoffTime?: string;
   pickupAddress?: string;
+  stopovers?: { address?: string }[];
+  stopoverAddress?: string;
   dropoffAddress?: string;
   passengers?: number;
+  message?: string;
+  affiliate?: { status?: "pending" | "accepted" | "declined"; email?: string; declineReason?: string };
+  broker?: { name?: string };
+
+  quotedAmount?: number;
+  baseFare?: number;
+  lineItems?: { label: string; amount: number }[];
+  discounts?: Discount[];
+  figures?: { fee?: number; byCard?: boolean; total?: number; deposit?: number; balanceDue?: number };
+  gratuity?: { customerChooses?: boolean; method?: "online" | "cash"; percent?: number; amount?: number };
+  quoteHistory?: { sentAt: string; total: number }[];
+  adminMessage?: string;
+  paymentMethod?: string;
+  processingFee?: number;
+  depositRate?: number;
+  amountPaid?: number;
   remainingBalance?: number;
   remainingBalancePaid?: boolean;
   balanceFromChange?: boolean;
-  affiliate?: { status?: "pending" | "accepted" | "declined" };
-  broker?: { name?: string };
+  balanceOutside?: { amount: number; label: string; at: string; note?: string };
+  changedAfterPayment?: string;
+  refundDue?: { amount?: number };
+  refunds?: { amount: number; at: string }[];
+  declineReason?: string;
+  offlineChosenAt?: string;
+  squareCardId?: string;
+
+  driver?: { name?: string; phone?: string; email?: string; vehicle?: string; sentAt?: string };
+  extraCharges?: ExtraCharge[];
+  messages?: { subject: string; sentAt: string }[];
   deletedAt?: string | null;
   createdAt: string;
 };
@@ -63,6 +114,12 @@ export const OWNER_LABELS = {
   declined: "Owner not available",
 };
 
+export const TRIP_TYPE_LABELS: Record<string, string> = {
+  roundtrip: "Round trip",
+  "one-way": "One way",
+  shuttle: "Shuttle",
+};
+
 // mirrors CATEGORIES and CITIES in backend/src/services/fleetService.js
 const WANTS_LABELS: Record<string, string> = {
   any: "Any vehicle",
@@ -74,6 +131,12 @@ const WANTS_LABELS: Record<string, string> = {
 };
 export const wantsLabel = (w: Quote["wants"] = {}) =>
   [WANTS_LABELS[w.category ?? ""], WANTS_LABELS[w.city ?? ""]].filter(Boolean).join(" · ");
+
+// stops in route order; bookings from before multiple stops kept one stopoverAddress
+export function tripStops(q: Quote): string[] {
+  if (q.stopovers?.length) return q.stopovers.map((s) => s.address ?? "").filter(Boolean);
+  return q.stopoverAddress ? [q.stopoverAddress] : [];
+}
 
 export type BadgeColors = { bg: string; fg: string };
 

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -6,22 +7,10 @@ import { api } from "@/api/client";
 import { QuoteCard } from "@/components/quote-card";
 import { StatusFilter } from "@/components/status-filter";
 import { colors, fonts, radius } from "@/constants/theme";
-import { type DateFormat, dateTexts } from "@/lib/dates";
+import { rememberQuotes, useAdminDates, useVehiclePhotos } from "@/quotes/lookups";
 import { type Quote, type Stage, STAGE_LABELS } from "@/quotes/quote";
 
 type QuotesReply = { quotes: Quote[] };
-type SettingsReply = { settings: { formats?: { admin?: DateFormat } } };
-type RatesReply = { vehicles: { sn: string; pics?: string }[] };
-
-// each vehicle's first photo by S/N, as the web card shows it
-function firstPhotos(vehicles: RatesReply["vehicles"]) {
-  const out: Record<string, string> = {};
-  for (const v of vehicles) {
-    const first = (v.pics || "").split("|")[0].trim();
-    if (v.sn && first) out[v.sn] = first;
-  }
-  return out;
-}
 
 export default function QuoteRequests() {
   const insets = useSafeAreaInsets();
@@ -29,8 +18,8 @@ export default function QuoteRequests() {
   const [quotes, setQuotes] = useState<Quote[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const [dates, setDates] = useState(() => dateTexts());
-  const [photos, setPhotos] = useState<Record<string, string>>({});
+  const dates = useAdminDates();
+  const photos = useVehiclePhotos();
   // only the newest load may fill the list, so a slow reply can't overwrite a newer filter
   const latest = useRef(0);
 
@@ -39,6 +28,7 @@ export default function QuoteRequests() {
     try {
       const reply = await api<QuotesReply>(`/api/quotes${which ? `?status=${which}` : ""}`);
       if (ticket !== latest.current) return;
+      rememberQuotes(reply.quotes);
       setQuotes(reply.quotes);
       setError(null);
     } catch (err) {
@@ -46,16 +36,6 @@ export default function QuoteRequests() {
       setError(err instanceof Error ? err.message : "Could not load requests");
     }
   }
-
-  // date formats and vehicle photos rarely change, so they load once per visit, as on the web
-  useEffect(() => {
-    api<SettingsReply>("/api/settings")
-      .then((r) => setDates(dateTexts(r.settings.formats?.admin)))
-      .catch(() => {});
-    api<RatesReply>("/api/vehicles/rates")
-      .then((r) => setPhotos(firstPhotos(r.vehicles)))
-      .catch(() => {});
-  }, []);
 
   useEffect(() => {
     setQuotes(null);
@@ -78,7 +58,12 @@ export default function QuoteRequests() {
         data={quotes ?? []}
         keyExtractor={(q) => q._id}
         renderItem={({ item }) => (
-          <QuoteCard quote={item} photo={photos[item.vehicle?.sn ?? ""]} dates={dates} />
+          <QuoteCard
+            quote={item}
+            photo={photos[item.vehicle?.sn ?? ""]}
+            dates={dates}
+            onPress={() => router.push(`/request/${item._id}`)}
+          />
         )}
         contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
         ListHeaderComponent={

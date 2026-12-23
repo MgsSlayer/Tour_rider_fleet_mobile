@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "@/auth/session";
+import { LineBackdrop } from "@/components/line-backdrop";
 import { colors, fonts, radius } from "@/constants/theme";
 
 export default function Login() {
@@ -43,83 +44,86 @@ export default function Login() {
   }
 
   return (
-    // padding on both platforms: Expo apps are edge-to-edge, so Android won't resize for the keyboard
-    <KeyboardAvoidingView behavior="padding" style={styles.screen}>
-      <ScrollView
-        contentContainerStyle={[
-          styles.scroll,
-          { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
-        ]}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Image
-          source={require("@/assets/images/logo.png")}
-          style={styles.logo}
-          resizeMode="contain"
-          accessibilityLabel="Tour Rider"
-        />
-
-        <View style={styles.card}>
-          <Text style={styles.title}>Admin sign in</Text>
-
-          {error && (
-            <View style={styles.alert}>
-              <Text style={styles.alertText}>{error}</Text>
-            </View>
-          )}
-
-          <Text style={styles.label}>Email</Text>
-          <TextInput
-            style={[styles.input, focused === "email" && styles.inputFocused]}
-            value={email}
-            onChangeText={setEmail}
-            onFocus={() => setFocused("email")}
-            onBlur={() => setFocused(null)}
-            keyboardType="email-address"
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="email"
-            textContentType="username"
-            maxLength={254}
-            returnKeyType="next"
-            submitBehavior="submit"
-            onSubmitEditing={() => passwordRef.current?.focus()}
-            selectionColor={colors.accent}
+    <View style={styles.screen}>
+      <LineBackdrop />
+      {/* padding on both platforms: Expo apps are edge-to-edge, so Android won't resize for the keyboard */}
+      <KeyboardAvoidingView behavior="padding" style={styles.fill}>
+        <ScrollView
+          contentContainerStyle={[
+            styles.scroll,
+            { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 24 },
+          ]}
+          keyboardShouldPersistTaps="handled"
+        >
+          <Image
+            source={require("@/assets/images/logo.png")}
+            style={styles.logo}
+            resizeMode="contain"
+            accessibilityLabel="Tour Rider"
           />
 
-          <Text style={styles.label}>Password</Text>
-          <TextInput
-            ref={passwordRef}
-            style={[styles.input, focused === "password" && styles.inputFocused]}
-            value={password}
-            onChangeText={setPassword}
-            onFocus={() => setFocused("password")}
-            onBlur={() => setFocused(null)}
-            secureTextEntry
-            autoCapitalize="none"
-            autoCorrect={false}
-            autoComplete="current-password"
-            textContentType="password"
-            maxLength={200}
-            returnKeyType="go"
-            onSubmitEditing={onSubmit}
-            selectionColor={colors.accent}
-          />
+          <View style={styles.card}>
+            <Text style={styles.title}>Admin sign in</Text>
 
-          <Pressable
-            onPress={onSubmit}
-            disabled={submitting}
-            style={({ pressed }) => [
-              styles.button,
-              pressed && styles.buttonPressed,
-              submitting && styles.buttonDisabled,
-            ]}
-          >
-            <Text style={styles.buttonText}>{submitting ? "Signing in…" : "Sign in"}</Text>
-          </Pressable>
-        </View>
-      </ScrollView>
-    </KeyboardAvoidingView>
+            {error && (
+              <View style={styles.alert}>
+                <Text style={styles.alertText}>{error}</Text>
+              </View>
+            )}
+
+            <Text style={styles.label}>Email</Text>
+            <TextInput
+              style={[styles.input, focused === "email" && styles.inputFocused]}
+              value={email}
+              onChangeText={setEmail}
+              onFocus={() => setFocused("email")}
+              onBlur={() => setFocused(null)}
+              keyboardType="email-address"
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="email"
+              textContentType="username"
+              maxLength={254}
+              returnKeyType="next"
+              submitBehavior="submit"
+              onSubmitEditing={() => passwordRef.current?.focus()}
+              selectionColor={colors.accent}
+            />
+
+            <Text style={styles.label}>Password</Text>
+            <TextInput
+              ref={passwordRef}
+              style={[styles.input, focused === "password" && styles.inputFocused]}
+              value={password}
+              onChangeText={setPassword}
+              onFocus={() => setFocused("password")}
+              onBlur={() => setFocused(null)}
+              secureTextEntry
+              autoCapitalize="none"
+              autoCorrect={false}
+              autoComplete="current-password"
+              textContentType="password"
+              maxLength={200}
+              returnKeyType="go"
+              onSubmitEditing={onSubmit}
+              selectionColor={colors.accent}
+            />
+
+            <Pressable
+              onPress={onSubmit}
+              disabled={submitting}
+              style={({ pressed }) => [
+                styles.button,
+                pressed && styles.buttonPressed,
+                submitting && styles.buttonDisabled,
+              ]}
+            >
+              <Text style={styles.buttonText}>{submitting ? "Signing in…" : "Sign in"}</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+    </View>
   );
 }
 
@@ -128,6 +132,9 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  fill: {
+    flex: 1,
   },
   scroll: {
     flexGrow: 1,
@@ -151,14 +158,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontFamily: fonts.bold,
     fontSize: 24,
-    marginBottom: 6,
-  },
-  lede: {
-    color: colors.muted,
-    fontFamily: fonts.regular,
-    fontSize: 15,
-    lineHeight: 22,
-    marginBottom: 24,
+    marginBottom: 20,
   },
   alert: {
     backgroundColor: colors.errorBg,

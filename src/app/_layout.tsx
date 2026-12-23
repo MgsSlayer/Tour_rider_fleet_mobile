@@ -10,10 +10,9 @@ import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { Pressable, StyleSheet, Text } from "react-native";
 
 import { AuthProvider, useAuth } from "@/auth/session";
-import { colors, fonts } from "@/constants/theme";
+import { colors } from "@/constants/theme";
 
 // hold the splash until fonts and any saved session are ready, so nothing flashes
 SplashScreen.preventAutoHideAsync();
@@ -38,7 +37,7 @@ export default function RootLayout() {
 }
 
 function RootStack() {
-  const { status, signOut } = useAuth();
+  const { status } = useAuth();
 
   useEffect(() => {
     if (status !== "loading") SplashScreen.hideAsync();
@@ -47,39 +46,15 @@ function RootStack() {
   if (status === "loading") return null;
   const signedIn = status === "signedIn";
 
+  // each side has its own header: the drawer draws the admin's, the login screen has none
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: colors.header },
-        headerTintColor: colors.text,
-        headerTitleStyle: { fontFamily: fonts.bold },
-        contentStyle: { backgroundColor: colors.bg },
-      }}
-    >
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={signedIn} redirectTo="login">
-        <Stack.Screen
-          name="index"
-          options={{
-            title: "Tour Rider",
-            headerRight: () => (
-              <Pressable onPress={signOut} hitSlop={8}>
-                <Text style={styles.headerLink}>Log out</Text>
-              </Pressable>
-            ),
-          }}
-        />
+        <Stack.Screen name="(admin)" />
       </Stack.Protected>
-      <Stack.Protected guard={!signedIn} redirectTo="index">
-        <Stack.Screen name="login" options={{ headerShown: false }} />
+      <Stack.Protected guard={!signedIn} redirectTo="(admin)">
+        <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
   );
 }
-
-const styles = StyleSheet.create({
-  headerLink: {
-    color: colors.accent,
-    fontFamily: fonts.semibold,
-    fontSize: 14,
-  },
-});

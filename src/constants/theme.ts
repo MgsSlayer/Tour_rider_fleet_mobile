@@ -8,6 +8,8 @@ export const colors = {
   accentDark: "#d4881f",
   text: "#ffffff",
   muted: "#888888",
+  // the bottom bar's names and idle icons: lighter than muted so they stay readable on black
+  tabLabel: "#b8b8b8",
   border: "#242424",
   borderGold: "rgba(245,166,35,0.35)",
   // form fields and .alert-error, from frontend/css/forms.css

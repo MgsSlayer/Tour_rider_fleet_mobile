@@ -1,7 +1,6 @@
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/api/client";
 import { QuoteCard } from "@/components/quote-card";
@@ -13,7 +12,6 @@ import { type Quote, type Stage, STAGE_LABELS } from "@/quotes/quote";
 type QuotesReply = { quotes: Quote[] };
 
 export default function QuoteRequests() {
-  const insets = useSafeAreaInsets();
   const [status, setStatus] = useState<Stage | "">("pending");
   const [quotes, setQuotes] = useState<Quote[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -65,7 +63,7 @@ export default function QuoteRequests() {
             onPress={() => router.push(`/request/${item._id}`)}
           />
         )}
-        contentContainerStyle={[styles.list, { paddingBottom: insets.bottom + 16 }]}
+        contentContainerStyle={styles.list}
         ListHeaderComponent={
           error ? (
             <View style={styles.alert}>
@@ -101,6 +99,7 @@ const styles = StyleSheet.create({
   },
   list: {
     paddingHorizontal: 16,
+    paddingBottom: 16,
   },
   count: {
     color: colors.muted,

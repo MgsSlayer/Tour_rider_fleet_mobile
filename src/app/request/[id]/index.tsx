@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Linking, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/api/client";
@@ -22,7 +22,7 @@ import {
   quoteHistoryText,
   summaryRows,
 } from "@/quotes/payment";
-import { OWNER_LABELS, owesBalance, type Quote, TRIP_TYPE_LABELS, tripStops, wantsLabel } from "@/quotes/quote";
+import { OWNER_LABELS, owesBalance, type Quote, TRIP_TYPE_LABELS, tripMapUrl, tripStops, wantsLabel } from "@/quotes/quote";
 
 // the web's two delete steps: a pending request goes to the Deleted list, and from there it can go for good
 const DELETE_STEPS = {
@@ -150,6 +150,7 @@ function Details({ quote: q, dates, photo, onDelete, deleting }: DetailsProps) {
   const paid = q.status === "paid";
   const deleted = !!q.deletedAt;
   const stops = tripStops(q);
+  const mapUrl = tripMapUrl(q);
   const code = customerCode(q);
   const pay = paymentState(q);
   const driver = q.driver || {};
@@ -197,6 +198,18 @@ function Details({ quote: q, dates, photo, onDelete, deleting }: DetailsProps) {
             row("Received", dates.moment(q.createdAt)),
           ]}
         />
+        {mapUrl ? (
+          <View style={styles.actions}>
+            <Button
+              label="View trip on map"
+              onPress={() =>
+                Linking.openURL(mapUrl).catch(() =>
+                  Alert.alert("Couldn't open the map", "Google Maps couldn't be opened on this phone."),
+                )
+              }
+            />
+          </View>
+        ) : null}
       </Section>
 
       {isPending && !deleted ? (

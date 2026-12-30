@@ -1,6 +1,6 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/api/client";
@@ -9,7 +9,7 @@ import { Button, Notice } from "@/components/form";
 import { QuoteHead } from "@/components/quote-head";
 import { colors, fonts, radius } from "@/constants/theme";
 import type { DateTexts } from "@/lib/dates";
-import { rememberQuotes, seenQuote, takeNotice, useAdminDates, useVehiclePhotos } from "@/quotes/lookups";
+import { leaveNotice, rememberQuotes, seenQuote, takeNotice, useAdminDates, useVehiclePhotos } from "@/quotes/lookups";
 import {
   balanceHow,
   CHARGE_LABELS,
@@ -24,6 +24,27 @@ import {
 } from "@/quotes/payment";
 import { OWNER_LABELS, owesBalance, type Quote, TRIP_TYPE_LABELS, tripStops, wantsLabel } from "@/quotes/quote";
 
+// the web's two delete steps: a pending request goes to the Deleted list, and from there it can go for good
+const DELETE_STEPS = {
+  delete: {
+    method: "PATCH",
+    path: "/delete",
+    title: "Delete this request?",
+    confirm: "Delete request",
+    message: "It moves to the Deleted list, where you can delete it for good. Nobody is emailed, and any promo code on it can be used again.",
+    done: "Request moved to the Deleted list.",
+  },
+  purge: {
+    method: "DELETE",
+    path: "",
+    title: "Delete for good?",
+    confirm: "Delete for good",
+    message: "The request is removed completely. This can't be undone.",
+    done: "Request deleted for good.",
+  },
+} as const;
+type DeleteStep = keyof typeof DELETE_STEPS;
+
 export default function RequestDetails() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
@@ -34,6 +55,30 @@ export default function RequestDetails() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | undefined>();
   const [refreshing, setRefreshing] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  function askToDelete(step: DeleteStep) {
+    const s = DELETE_STEPS[step];
+    Alert.alert(s.title, s.message, [
+      { text: "Cancel", style: "cancel" },
+      { text: s.confirm, style: "destructive", onPress: () => remove(step) },
+    ]);
+  }
+
+  async function remove(step: DeleteStep) {
+    const s = DELETE_STEPS[step];
+    setDeleting(true);
+    setNotice(undefined);
+    try {
+      await api(`/api/quotes/${id}${s.path}`, { method: s.method });
+      // the list says what happened, since the request is no longer in the list it came from
+      leaveNotice("list", s.done);
+      router.back();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete this request");
+      setDeleting(false);
+    }
+  }
 
   async function load() {
     try {
@@ -77,7 +122,13 @@ export default function RequestDetails() {
       {notice ? <Notice tone="ok" text={notice} /> : null}
       {error ? <Notice tone="error" text={error} /> : null}
       {quote ? (
-        <Details quote={quote} dates={dates} photo={photos[quote.vehicle?.sn ?? ""]} />
+        <Details
+          quote={quote}
+          dates={dates}
+          photo={photos[quote.vehicle?.sn ?? ""]}
+          onDelete={askToDelete}
+          deleting={deleting}
+        />
       ) : error ? null : (
         <Text style={styles.state}>Loading…</Text>
       )}
@@ -86,7 +137,15 @@ export default function RequestDetails() {
 }
 
 // the web card's sections without its buttons: Customer, Trip, Quote or Payment, Driver, Charges, Emails
-function Details({ quote: q, dates, photo }: { quote: Quote; dates: DateTexts; photo?: string }) {
+type DetailsProps = {
+  quote: Quote;
+  dates: DateTexts;
+  photo?: string;
+  onDelete: (step: DeleteStep) => void;
+  deleting: boolean;
+};
+
+function Details({ quote: q, dates, photo, onDelete, deleting }: DetailsProps) {
   const isPending = q.status === "pending";
   const paid = q.status === "paid";
   const deleted = !!q.deletedAt;
@@ -143,6 +202,15 @@ function Details({ quote: q, dates, photo }: { quote: Quote; dates: DateTexts; p
       {isPending && !deleted ? (
         <Section title="Quote" state="Not sent yet">
           {code ? <Rows items={[row("Promo code", `${code.code} · ${describeDiscount(code)}`)]} /> : null}
+          <View style={code ? styles.actions : styles.actionsAlone}>
+            <Button
+              variant="danger"
+              label="Delete request"
+              busyLabel="Deleting…"
+              busy={deleting}
+              onPress={() => onDelete("delete")}
+            />
+          </View>
         </Section>
       ) : null}
 
@@ -243,7 +311,17 @@ function Details({ quote: q, dates, photo }: { quote: Quote; dates: DateTexts; p
       ) : null}
 
       {deleted ? (
-        <Section title="Deleted" state={dates.instant(q.deletedAt!)} />
+        <Section title="Deleted" state={dates.instant(q.deletedAt!)}>
+          <View style={styles.actionsAlone}>
+            <Button
+              variant="danger"
+              label="Delete for good"
+              busyLabel="Deleting…"
+              busy={deleting}
+              onPress={() => onDelete("purge")}
+            />
+          </View>
+        </Section>
       ) : q.messages?.length ? (
         <Section title="Emails" state={`${q.messages.length} sent`}>
           {q.messages.map((m, i) => (
@@ -300,6 +378,11 @@ const styles = StyleSheet.create({
   actions: {
     gap: 8,
     marginTop: 14,
+  },
+  // buttons straight under a section's heading, with no rows above them
+  actionsAlone: {
+    gap: 8,
+    marginTop: 4,
   },
   state: {
     color: colors.muted,

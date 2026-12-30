@@ -45,8 +45,8 @@ export const Field = forwardRef<TextInputInstance, TextInputProps & { label: str
 type ButtonProps = {
   label: string;
   onPress: () => void;
-  // main is the gold call to action; plain is the outlined .act button on the web card
-  variant?: "main" | "plain";
+  // main is the gold call to action; plain is the outlined .act button on the web card; danger is .act-danger
+  variant?: "main" | "plain" | "danger";
   busy?: boolean;
   busyLabel?: string;
   disabled?: boolean;
@@ -54,18 +54,19 @@ type ButtonProps = {
 
 export function Button({ label, onPress, variant = "plain", busy, busyLabel, disabled }: ButtonProps) {
   const main = variant === "main";
+  const danger = variant === "danger";
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled || busy}
       style={({ pressed }) => [
         styles.button,
-        main ? styles.buttonMain : styles.buttonPlain,
-        pressed && (main ? styles.buttonMainPressed : styles.buttonPlainPressed),
+        main ? styles.buttonMain : danger ? styles.buttonDanger : styles.buttonPlain,
+        pressed && (main ? styles.buttonMainPressed : danger ? styles.buttonDangerPressed : styles.buttonPlainPressed),
         (disabled || busy) && styles.buttonDisabled,
       ]}
     >
-      <Text style={[styles.buttonText, main && styles.buttonTextMain]}>{busy && busyLabel ? busyLabel : label}</Text>
+      <Text style={[styles.buttonText, main && styles.buttonTextMain, danger && styles.buttonTextDanger]}>{busy && busyLabel ? busyLabel : label}</Text>
     </Pressable>
   );
 }
@@ -135,6 +136,12 @@ const styles = StyleSheet.create({
   buttonPlainPressed: {
     borderColor: colors.accent,
   },
+  buttonDanger: {
+    borderColor: "rgba(220,53,69,0.5)",
+  },
+  buttonDangerPressed: {
+    backgroundColor: colors.errorBg,
+  },
   buttonDisabled: {
     opacity: 0.55,
   },
@@ -145,6 +152,9 @@ const styles = StyleSheet.create({
   },
   buttonTextMain: {
     color: "#000000",
+  },
+  buttonTextDanger: {
+    color: colors.errorText,
   },
   notice: {
     borderWidth: 1,

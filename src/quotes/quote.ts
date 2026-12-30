@@ -158,3 +158,20 @@ export const OWNER_BADGE: Record<keyof typeof OWNER_LABELS, BadgeColors> = {
 };
 
 export const BROKER_BADGE: BadgeColors = { bg: "rgba(168,120,255,0.16)", fg: "#c9a8ff" };
+
+// a Google Maps directions link for the whole trip; the Maps app draws the driving route through every stop
+export function tripMapUrl(q: Quote) {
+  if (!q.pickupAddress || !q.dropoffAddress) return null;
+  // "|" separates stops in the link, so one inside an address would split it in two
+  const place = (address: string) => encodeURIComponent(address.replace(/\|/g, " "));
+  const params = [
+    "api=1",
+    `origin=${place(q.pickupAddress)}`,
+    `destination=${place(q.dropoffAddress)}`,
+    "travelmode=driving",
+  ];
+  // Maps takes up to nine stops in its app (three in a phone browser); a trip has at most five
+  const stops = tripStops(q);
+  if (stops.length) params.push(`waypoints=${stops.map(place).join("%7C")}`);
+  return `https://www.google.com/maps/dir/?${params.join("&")}`;
+}

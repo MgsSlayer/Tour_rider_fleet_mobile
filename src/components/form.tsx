@@ -12,8 +12,8 @@ import {
 import { colors, fonts, radius } from "@/constants/theme";
 
 // a labelled input like .field on the web: dark box, gold border while typing
-export const Field = forwardRef<TextInputInstance, TextInputProps & { label: string }>(function Field(
-  { label, multiline, style, ...props },
+export const Field = forwardRef<TextInputInstance, TextInputProps & { label: string; hint?: string }>(function Field(
+  { label, hint, multiline, style, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -37,6 +37,7 @@ export const Field = forwardRef<TextInputInstance, TextInputProps & { label: str
         }}
         style={[styles.input, multiline && styles.multiline, focused && styles.inputFocused, style]}
       />
+      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
 });
@@ -106,6 +107,12 @@ const styles = StyleSheet.create({
   },
   inputFocused: {
     borderColor: colors.accent,
+  },
+  hint: {
+    color: colors.muted,
+    fontFamily: fonts.regular,
+    fontSize: 12.5,
+    marginTop: 5,
   },
   button: {
     borderRadius: radius.md,

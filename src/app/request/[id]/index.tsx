@@ -216,6 +216,13 @@ function Details({ quote: q, dates, photo }: { quote: Quote; dates: DateTexts; p
               ]}
             />
           ) : null}
+          <View style={styles.actions}>
+            <Button
+              variant={driver.sentAt ? "plain" : "main"}
+              label={driver.sentAt ? "Change driver details" : "Add driver details"}
+              onPress={() => router.push(`/request/${q._id}/driver`)}
+            />
+          </View>
         </Section>
       ) : null}
 

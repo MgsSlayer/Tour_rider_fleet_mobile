@@ -68,7 +68,7 @@ export type Quote = {
   offlineChosenAt?: string;
   squareCardId?: string;
 
-  driver?: { name?: string; phone?: string; email?: string; vehicle?: string; sentAt?: string };
+  driver?: { name?: string; phone?: string; email?: string; vehicle?: string; note?: string; sentAt?: string };
   extraCharges?: ExtraCharge[];
   messages?: { subject: string; sentAt: string }[];
   deletedAt?: string | null;

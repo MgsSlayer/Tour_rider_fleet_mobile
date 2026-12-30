@@ -64,6 +64,7 @@ function RootStack() {
         <Stack.Screen name="request/[id]/index" options={{ ...pushedHeader, title: "Request details" }} />
         <Stack.Screen name="request/[id]/email" options={{ ...pushedHeader, title: "Email customer" }} />
         <Stack.Screen name="request/[id]/customer-email" options={{ ...pushedHeader, title: "Correct email" }} />
+        <Stack.Screen name="request/[id]/driver" options={{ ...pushedHeader, title: "Driver details" }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="(admin)">
         <Stack.Screen name="login" />

@@ -1,14 +1,15 @@
-import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { api } from "@/api/client";
 import { Rows, row, Section, Summary } from "@/components/detail-section";
+import { Button, Notice } from "@/components/form";
 import { QuoteHead } from "@/components/quote-head";
 import { colors, fonts, radius } from "@/constants/theme";
 import type { DateTexts } from "@/lib/dates";
-import { seenQuote, useAdminDates, useVehiclePhotos } from "@/quotes/lookups";
+import { rememberQuotes, seenQuote, takeNotice, useAdminDates, useVehiclePhotos } from "@/quotes/lookups";
 import {
   balanceHow,
   CHARGE_LABELS,
@@ -31,11 +32,13 @@ export default function RequestDetails() {
   // the list's copy shows at once; the fresh one replaces it when it arrives
   const [quote, setQuote] = useState<Quote | undefined>(() => seenQuote(id));
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | undefined>();
   const [refreshing, setRefreshing] = useState(false);
 
   async function load() {
     try {
       const reply = await api<{ quote: Quote }>(`/api/quotes/${id}`);
+      rememberQuotes([reply.quote]);
       setQuote(reply.quote);
       setError(null);
     } catch (err) {
@@ -43,9 +46,13 @@ export default function RequestDetails() {
     }
   }
 
-  useEffect(() => {
-    load();
-  }, [id]);
+  // fresh on every return too, so what a form just changed shows straight away
+  useFocusEffect(
+    useCallback(() => {
+      setNotice(takeNotice(id));
+      load();
+    }, [id]),
+  );
 
   async function refresh() {
     setRefreshing(true);
@@ -67,11 +74,8 @@ export default function RequestDetails() {
         />
       }
     >
-      {error ? (
-        <View style={styles.alert}>
-          <Text style={styles.alertText}>{error}</Text>
-        </View>
-      ) : null}
+      {notice ? <Notice tone="ok" text={notice} /> : null}
+      {error ? <Notice tone="error" text={error} /> : null}
       {quote ? (
         <Details quote={quote} dates={dates} photo={photos[quote.vehicle?.sn ?? ""]} />
       ) : error ? null : (
@@ -108,6 +112,12 @@ function Details({ quote: q, dates, photo }: { quote: Quote; dates: DateTexts; p
 
       <Section title="Customer">
         <Rows items={[row("Email", q.customer.email), row("Phone", q.customer.phone)]} />
+        {deleted ? null : (
+          <View style={styles.actions}>
+            <Button label="Email customer" onPress={() => router.push(`/request/${q._id}/email`)} />
+            <Button label="Correct email" onPress={() => router.push(`/request/${q._id}/customer-email`)} />
+          </View>
+        )}
       </Section>
 
       <Section title="Trip">
@@ -280,26 +290,15 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginTop: 3,
   },
+  actions: {
+    gap: 8,
+    marginTop: 14,
+  },
   state: {
     color: colors.muted,
     fontFamily: fonts.regular,
     fontSize: 15,
     textAlign: "center",
     paddingVertical: 48,
-  },
-  alert: {
-    backgroundColor: colors.errorBg,
-    borderWidth: 1,
-    borderColor: colors.errorBorder,
-    borderRadius: radius.md,
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    marginBottom: 16,
-  },
-  alertText: {
-    color: colors.errorText,
-    fontFamily: fonts.regular,
-    fontSize: 14,
-    lineHeight: 22,
   },
 });

@@ -42,3 +42,28 @@ export function useVehiclePhotos() {
 const seen = new Map<string, Quote>();
 export const rememberQuotes = (quotes: Quote[]) => quotes.forEach((q) => seen.set(q._id, q));
 export const seenQuote = (id: string) => seen.get(id);
+
+// a request for a form screen: the copy already on hand, fetched only when there is none
+export function useQuote(id: string) {
+  const [quote, setQuote] = useState<Quote | undefined>(() => seen.get(id));
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    if (seen.has(id)) return;
+    api<{ quote: Quote }>(`/api/quotes/${id}`)
+      .then((r) => {
+        seen.set(id, r.quote);
+        setQuote(r.quote);
+      })
+      .catch((err) => setError(err instanceof Error ? err.message : "Could not load this request"));
+  }, [id]);
+  return { quote, error };
+}
+
+// a green message a form leaves for the details screen to show once when it comes back into view
+const notices = new Map<string, string>();
+export const leaveNotice = (id: string, text: string) => notices.set(id, text);
+export function takeNotice(id: string) {
+  const text = notices.get(id);
+  notices.delete(id);
+  return text;
+}

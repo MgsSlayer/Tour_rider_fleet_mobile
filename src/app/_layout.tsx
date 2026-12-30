@@ -36,6 +36,16 @@ export default function RootLayout() {
   );
 }
 
+// screens opened on top of the tabs: a back arrow and a centred title
+const pushedHeader = {
+  headerShown: true,
+  headerStyle: { backgroundColor: colors.header },
+  headerTintColor: colors.text,
+  headerTitleStyle: { fontFamily: fonts.bold },
+  headerTitleAlign: "center",
+  headerBackButtonDisplayMode: "minimal",
+} as const;
+
 function RootStack() {
   const { status } = useAuth();
 
@@ -51,18 +61,9 @@ function RootStack() {
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
       <Stack.Protected guard={signedIn} redirectTo="login">
         <Stack.Screen name="(admin)" />
-        <Stack.Screen
-          name="request/[id]"
-          options={{
-            headerShown: true,
-            title: "Request details",
-            headerStyle: { backgroundColor: colors.header },
-            headerTintColor: colors.text,
-            headerTitleStyle: { fontFamily: fonts.bold },
-            headerTitleAlign: "center",
-            headerBackButtonDisplayMode: "minimal",
-          }}
-        />
+        <Stack.Screen name="request/[id]/index" options={{ ...pushedHeader, title: "Request details" }} />
+        <Stack.Screen name="request/[id]/email" options={{ ...pushedHeader, title: "Email customer" }} />
+        <Stack.Screen name="request/[id]/customer-email" options={{ ...pushedHeader, title: "Correct email" }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn} redirectTo="(admin)">
         <Stack.Screen name="login" />

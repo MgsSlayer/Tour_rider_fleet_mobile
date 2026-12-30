@@ -17,6 +17,10 @@ export const colors = {
   errorBg: "rgba(220,53,69,0.12)",
   errorBorder: "rgba(220,53,69,0.4)",
   errorText: "#ff8a95",
+  // .alert-ok, for a done action
+  okBg: "rgba(40,167,69,0.12)",
+  okBorder: "rgba(40,167,69,0.4)",
+  okText: "#7ee29b",
 };
 
 export const radius = {

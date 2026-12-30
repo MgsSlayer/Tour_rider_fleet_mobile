@@ -1,5 +1,5 @@
-import { router } from "expo-router";
-import { useEffect, useRef, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, Text, View } from "react-native";
 
 import { api } from "@/api/client";
@@ -40,6 +40,20 @@ export default function QuoteRequests() {
     setError(null);
     load(status);
   }, [status]);
+
+  // quietly refreshed on each return from a request, so a change made there shows here too;
+  // the filter is read from a ref so changing it doesn't trigger this as well as the load above
+  const shown = useRef(false);
+  const current = useRef(status);
+  useEffect(() => {
+    current.current = status;
+  }, [status]);
+  useFocusEffect(
+    useCallback(() => {
+      if (shown.current) load(current.current);
+      shown.current = true;
+    }, []),
+  );
 
   async function refresh() {
     setRefreshing(true);

@@ -29,7 +29,15 @@
           "imageWidth": 200
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#f5a623",
+          "defaultChannel": "requests"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

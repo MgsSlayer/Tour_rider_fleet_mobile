@@ -6,6 +6,7 @@ import { useAuth } from "@/auth/session";
 import { Avatar } from "@/components/avatar";
 import { Icon, type IconName } from "@/components/icons";
 import { colors, fonts, radius } from "@/constants/theme";
+import { disablePush } from "@/notifications/push";
 
 // the web admin tabs that aren't on the bottom bar; a tab without a route isn't in the app yet
 const TABS: { label: string; icon: IconName; route?: string }[] = [
@@ -43,7 +44,13 @@ export function AdminDrawer({ navigation }: DrawerContentComponentProps) {
         ))}
       </ScrollView>
 
-      <Pressable onPress={signOut} style={styles.logout}>
+      <Pressable
+        onPress={() => {
+          disablePush();
+          signOut();
+        }}
+        style={styles.logout}
+      >
         <Icon name="logout" color={colors.accent} />
         <Text style={styles.logoutText}>Log out</Text>
       </Pressable>

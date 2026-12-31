@@ -53,3 +53,7 @@ kubeconfig
 # python
 __pycache__/
 *.pyc
+
+# firebase credentials, kept out of the public repo
+google-services.json
+*firebase-adminsdk*.json

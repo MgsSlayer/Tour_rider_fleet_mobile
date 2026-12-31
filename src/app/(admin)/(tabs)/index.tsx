@@ -45,8 +45,7 @@ export default function QuoteRequests() {
     load(status);
   }, [status]);
 
-  // quietly refreshed on each return from a request, so a change made there shows here too;
-  // the filter is read from a ref so changing it doesn't trigger this as well as the load above
+  // refresh quietly on each return; the filter comes from a ref so a filter change doesn't load twice
   const shown = useRef(false);
   const current = useRef(status);
   useEffect(() => {
